@@ -1,6 +1,8 @@
 const jwt = require("jsonwebtoken");
-const User = require("../models/user");
+const User = require("../models/User");
 const { errorResponse } = require("../utils/response");
+const logger = require("../../config/logger");
+
 // Custom middleware functions
 
 // Example: Authentication middleware
@@ -42,7 +44,26 @@ const validateRequest = (schema) => {
   };
 };
 
+const requestLogger = (req, res, next) => {
+  const start = Date.now();
+
+  res.on("finish", () => {
+    const duration = Date.now() - start;
+
+    logger.info("HTTP request", {
+      method: req.method,
+      url: req.originalUrl,
+      statusCode: res.statusCode,
+      duration: `${duration}ms`,
+      ip: req.ip,
+    });
+  });
+
+  next();
+};
+
 module.exports = {
   auth,
   validateRequest,
+  requestLogger
 };

@@ -1,0 +1,15 @@
+{
+  "watch": [
+    "server.js",
+    "src",
+    "config"
+  ],
+  "ext": "js,json",
+  "ignore": [
+    "node_modules/**",
+    "logs/**",
+    "*.log",
+    "uploads/**",
+    "generated/**"
+  ]
+}

@@ -10,7 +10,7 @@ services:
       - .:/app
       - /app/node_modules
     command: npm run dev
-  mongodb:
+  mongodb-service:
       image: mongo:7
 
       ports:

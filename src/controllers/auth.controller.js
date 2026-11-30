@@ -1,10 +1,8 @@
-const axios = require("axios");
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
 const { successResponse, errorResponse } = require("../utils/response");
 const logger = require("../utils/logger");
-const config = require("config");
-const User = require("../models/user");
+
+const User = require("../models/User");
+
 const {
   generateToken,
   hashPassword,
@@ -13,26 +11,49 @@ const {
 
 const registerUser = async (req, res) => {
   try {
-    const { email, password, firstName, lastName } = req.body;
+    const { firstName, lastName, email, password } = req.body;
 
-    if (!email || !password || !firstName || !lastName) {
-      return errorResponse(res, "All fields are required", 400);
+    if (!firstName || !lastName || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "All fields are required",
+      });
+    }
+    const normalizedEmail = email.toLowerCase().trim();
+    const existingUser = await User.findOne({ email: normalizedEmail });
+
+    if (existingUser) {
+      return res.status(409).json({
+        // 409 Conflict is more standard for duplicate records
+        success: false,
+        message: "User already exists",
+      });
     }
 
     const hashedPassword = await hashPassword(password);
 
     const user = await User.create({
-      email,
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: normalizedEmail,
       password: hashedPassword,
-      firstName,
-      lastName,
-      platform: "amko",
-      role: "user",
     });
-    return successResponse(res, user, "User registered successfully", 201);
+
+    return res.status(201).json({
+      success: true,
+      message: "User registered successfully",
+      user: {
+        id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+      },
+    });
   } catch (error) {
-    logger.error(error);
-    return errorResponse(res, error.message, 400);
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 

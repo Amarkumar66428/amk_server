@@ -5,11 +5,13 @@ const router = express.Router();
 const authRoutes = require('./auth.routes');
 const userRoutes = require('./user.routes');
 const toolsRoutes = require('./tools.routes');
+const emailRoutes = require('./email.routes');
 
 // V2 Route definitions
 router.use('/auth', authRoutes);
 router.use('/user', userRoutes);
 router.use('/invoice', toolsRoutes);
+router.use('/email', emailRoutes);
 
 // Health check endpoint
 router.get('/health', (req, res) => {
