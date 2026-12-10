@@ -248,6 +248,7 @@ async function scheduleEmail({
   body,
   role,
   template,
+  customGreet,
   attachment,
   scheduledAt,
   delaySeconds,
@@ -258,7 +259,14 @@ async function scheduleEmail({
     delaySeconds,
     delayMinutes,
   });
-  const content = buildEmailContent({ to, subject, body, role, template });
+  const content = buildEmailContent({
+    to,
+    subject,
+    body,
+    role,
+    template,
+    customGreet,
+  });
 
   if (isDbConnected()) {
     const doc = await ScheduledEmail.create({
@@ -400,14 +408,35 @@ async function processDueEmails() {
     return;
   }
 
+  const {
+    processBulkBatch,
+    armBatchTimer,
+  } = require("./bulkEmailService");
+
   const now = new Date();
   const dueJobs = await ScheduledEmail.find({
     status: "pending",
     scheduledAt: { $lte: now },
-  }).select("_id");
+  })
+    .select("_id batchId")
+    .lean();
 
+  const dueBatchIds = new Set();
   for (const job of dueJobs) {
-    await dispatchScheduledEmail(job._id);
+    if (job.batchId) {
+      dueBatchIds.add(String(job.batchId));
+    } else {
+      await dispatchScheduledEmail(job._id);
+    }
+  }
+
+  for (const batchId of dueBatchIds) {
+    processBulkBatch(batchId).catch((err) => {
+      logger.error("Scheduled bulk batch dispatch failed", {
+        batchId,
+        message: err.message,
+      });
+    });
   }
 
   const upcomingJobs = await ScheduledEmail.find({
@@ -416,9 +445,21 @@ async function processDueEmails() {
       $gt: now,
       $lte: new Date(now.getTime() + MAX_TIMEOUT_MS),
     },
-  }).select("_id scheduledAt");
+  })
+    .select("_id batchId scheduledAt")
+    .lean();
 
+  const armedUpcomingBatches = new Set();
   for (const job of upcomingJobs) {
+    if (job.batchId) {
+      const batchKey = String(job.batchId);
+      if (!armedUpcomingBatches.has(batchKey)) {
+        armedUpcomingBatches.add(batchKey);
+        armBatchTimer(batchKey, job.scheduledAt);
+      }
+      continue;
+    }
+
     const key = String(job._id);
     if (!activeTimers.has(key)) {
       armTimer(key, job.scheduledAt);
@@ -457,6 +498,9 @@ function stopEmailScheduler() {
     clearTimeout(timer);
   }
   activeTimers.clear();
+
+  const { stopBulkTimers } = require("./bulkEmailService");
+  stopBulkTimers();
 }
 
 module.exports = {

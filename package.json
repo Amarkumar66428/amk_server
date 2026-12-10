@@ -25,6 +25,7 @@
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
     "express": "^4.22.2",
+    "express-rate-limit": "^8.7.5",
     "handlebars": "^4.7.9",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.9.2",
@@ -32,6 +33,7 @@
     "multer": "^2.5.0",
     "nodemailer": "^10.6.1",
     "puppeteer": "^25.8.0",
+    "swagger-ui-express": "^5.0.1",
     "winston": "^3.19.0",
     "winston-daily-rotate-file": "^5.0.0",
     "zod": "^4.4.3"

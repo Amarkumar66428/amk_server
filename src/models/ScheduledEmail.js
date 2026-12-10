@@ -2,6 +2,12 @@ const mongoose = require("mongoose");
 
 const scheduledEmailSchema = new mongoose.Schema(
   {
+    batchId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "BulkEmailBatch",
+      default: null,
+      index: true,
+    },
     to: {
       type: String,
       required: true,
@@ -51,6 +57,10 @@ const scheduledEmailSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    attempts: {
+      type: Number,
+      default: 0,
+    },
     error: {
       type: String,
       default: null,
@@ -62,5 +72,6 @@ const scheduledEmailSchema = new mongoose.Schema(
 );
 
 scheduledEmailSchema.index({ status: 1, scheduledAt: 1 });
+scheduledEmailSchema.index({ batchId: 1, status: 1 });
 
 module.exports = mongoose.model("ScheduledEmail", scheduledEmailSchema);

@@ -1,4 +1,8 @@
 const nodemailer = require("nodemailer");
+const { z } = require("zod");
+
+const MAX_BULK_RECIPIENTS = Number(process.env.BULK_EMAIL_MAX_RECIPIENTS || 500);
+const emailStringSchema = z.string().email();
 
 const ROLE_ENUM_MAP = {
   1: "Full Stack",
@@ -10,7 +14,7 @@ const EMAIL_TEMPLATES = {
   1: {
     id: 1,
     name: "Amar Kumar",
-    subject: "Application for {{role}} Role",
+    subject: "Application for {{role}} - Amar Kumar | Immediate Joining",
     body: [
       "I hope this email finds you well.",
       "",
@@ -23,7 +27,6 @@ const EMAIL_TEMPLATES = {
       "Best regards,",
       "Amar Kumar",
       "+91-9877851920",
-      "LinkedIn: https://www.linkedin.com/in/amar-kumar-156370193/",
     ].join("\n"),
   },
   2: {
@@ -83,14 +86,19 @@ function resolveRole(roleInput) {
 }
 
 /**
- * Builds the greeting from the recipient email local-part:
- * - Contains "hr" token or "career" before '@' -> "Dear Recruiting Team,"
+ * Builds the greeting:
+ * - If customGreet is provided, uses customGreet directly
+ * - If recipient local-part matches recruiting keywords -> "Dear Recruiting Team,"
  * - Otherwise extracts name from before '@' -> "Hi ${name},"
  */
-function buildGreeting(toEmail) {
+function buildGreeting(toEmail, customGreet = "") {
+  if (customGreet !== undefined && customGreet !== null && String(customGreet).trim() !== "") {
+    return String(customGreet).trim();
+  }
+
   const localPart = String(toEmail || "").split("@")[0].trim();
 
-  if (/(^|[^a-z])hr([^a-z]|$)|career|techrecruiter/i.test(localPart)) {
+  if (/(^|[^a-z])hr([^a-z]|$)|career|careers|techrecruiter|talent|info|recruitment/i.test(localPart)) {
     return "Dear Recruiting Team,";
   }
 
@@ -160,7 +168,7 @@ function listEmailTemplates() {
 /**
  * Builds final subject, body (with greeting and role interpolation), and metadata.
  */
-function buildEmailContent({ to, subject, body, role, template }) {
+function buildEmailContent({ to, subject, body, role, template, customGreet }) {
   const resolvedRole = resolveRole(role);
   const selectedTemplate = getEmailTemplate(template);
 
@@ -188,7 +196,7 @@ function buildEmailContent({ to, subject, body, role, template }) {
 
   const finalSubject = interpolateRole(rawSubject, resolvedRole);
   const interpolatedBody = interpolateRole(rawBody, resolvedRole);
-  const greeting = buildGreeting(to);
+  const greeting = buildGreeting(to, customGreet);
   const finalBody = applyGreetingToBody(interpolatedBody, greeting);
 
   return {
@@ -201,7 +209,81 @@ function buildEmailContent({ to, subject, body, role, template }) {
   };
 }
 
-function createTransporter() {
+function parseBulkRecipients(input) {
+  let rawItems = [];
+
+  if (Array.isArray(input)) {
+    rawItems = input;
+  } else if (typeof input === "string") {
+    const trimmed = input.trim();
+    if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          rawItems = parsed;
+        } else {
+          rawItems = [trimmed];
+        }
+      } catch {
+        rawItems = [trimmed];
+      }
+    } else {
+      rawItems = [trimmed];
+    }
+  } else if (input !== undefined && input !== null) {
+    throw Object.assign(
+      new Error("Recipients must be a comma-separated string or an array of emails"),
+      { statusCode: 400 }
+    );
+  }
+
+  const tokens = rawItems
+    .flatMap((item) => String(item ?? "").split(/[,;\n\r]+/))
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+
+  const uniqueEmails = [];
+  const seen = new Set();
+  const invalidEmails = [];
+
+  for (const email of tokens) {
+    if (!emailStringSchema.safeParse(email).success) {
+      invalidEmails.push(email);
+      continue;
+    }
+    if (!seen.has(email)) {
+      seen.add(email);
+      uniqueEmails.push(email);
+    }
+  }
+
+  if (invalidEmails.length > 0) {
+    const error = new Error(
+      `Invalid recipient email(s): ${invalidEmails.join(", ")}`
+    );
+    error.statusCode = 400;
+    error.invalidEmails = invalidEmails;
+    throw error;
+  }
+
+  if (uniqueEmails.length === 0) {
+    const error = new Error("At least one valid recipient email is required");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (uniqueEmails.length > MAX_BULK_RECIPIENTS) {
+    const error = new Error(
+      `Maximum ${MAX_BULK_RECIPIENTS} unique recipients allowed per bulk request`
+    );
+    error.statusCode = 400;
+    throw error;
+  }
+
+  return uniqueEmails;
+}
+
+function createTransporter(options = {}) {
   const host = process.env.SMTP_HOST || process.env.EMAIL_HOST;
   const port = Number(process.env.SMTP_PORT || process.env.EMAIL_PORT || 587);
   const user = process.env.SMTP_USER || process.env.EMAIL_USER;
@@ -218,17 +300,29 @@ function createTransporter() {
     throw error;
   }
 
+  const poolConfig = options.pool
+    ? {
+        pool: true,
+        maxConnections: Number(options.maxConnections || process.env.SMTP_MAX_CONNECTIONS || 3),
+        maxMessages: Number(options.maxMessages || process.env.SMTP_MAX_MESSAGES || 100),
+        rateDelta: Number(options.rateDelta || process.env.SMTP_RATE_DELTA || 1000),
+        rateLimit: Number(options.rateLimit || process.env.SMTP_RATE_LIMIT || 5),
+      }
+    : {};
+
   const transportConfig = service
     ? {
-      service,
-      auth: { user, pass },
-    }
+        service,
+        auth: { user, pass },
+        ...poolConfig,
+      }
     : {
-      host: host || "smtp.gmail.com",
-      port,
-      secure,
-      auth: { user, pass },
-    };
+        host: host || "smtp.gmail.com",
+        port,
+        secure,
+        auth: { user, pass },
+        ...poolConfig,
+      };
 
   return nodemailer.createTransport(transportConfig);
 }
@@ -266,8 +360,8 @@ async function deliverEmail({ to, subject, body, attachment, transporter }) {
   };
 }
 
-async function sendEmail({ to, subject, body, role, template, attachment, transporter }) {
-  const content = buildEmailContent({ to, subject, body, role, template });
+async function sendEmail({ to, subject, body, role, template, customGreet, attachment, transporter }) {
+  const content = buildEmailContent({ to, subject, body, role, template, customGreet });
   const delivery = await deliverEmail({
     to: content.to,
     subject: content.subject,
@@ -286,12 +380,14 @@ async function sendEmail({ to, subject, body, role, template, attachment, transp
 module.exports = {
   ROLE_ENUM_MAP,
   EMAIL_TEMPLATES,
+  MAX_BULK_RECIPIENTS,
   resolveRole,
   buildGreeting,
   applyGreetingToBody,
   getEmailTemplate,
   listEmailTemplates,
   buildEmailContent,
+  parseBulkRecipients,
   createTransporter,
   deliverEmail,
   sendEmail,
