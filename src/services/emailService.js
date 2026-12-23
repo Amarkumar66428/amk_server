@@ -25,8 +25,6 @@ const EMAIL_TEMPLATES = {
       "Thank you for your time.",
       "",
       "Best regards,",
-      "Amar Kumar",
-      "+91-9877851920",
     ].join("\n"),
   },
   2: {
@@ -327,6 +325,38 @@ function createTransporter(options = {}) {
   return nodemailer.createTransport(transportConfig);
 }
 
+const EMAIL_SIGNATURE_HTML = `<table cellpadding="0" cellspacing="0" border="0" style="vertical-align: -webkit-baseline-middle; font-size: medium; font-family: Arial;"><tbody><tr><td><table cellpadding="0" cellspacing="0" border="0" style="vertical-align: -webkit-baseline-middle; font-size: medium; font-family: Arial;"><tbody><tr><td style="vertical-align: top;"><table cellpadding="0" cellspacing="0" border="0" style="vertical-align: -webkit-baseline-middle; font-size: medium; font-family: Arial;"><tbody><tr><td style="text-align: center;"><img role="presentation" width="130" src="https://res.cloudinary.com/kzmx8sgp/image/upload/v1797917767/profile_pic.jpg" style="max-width: 128px; display: block;"></td></tr><tr><td height="24" aria-label="Horizontal Spacer"></td></tr><tr><td style="text-align: center;"><div><a href="https://www.linkedin.com/in/amar-kumar-156370193/" style="display: inline-block; padding: 0px; background-color: rgb(191, 123, 74); border-radius: 50%;"><img alt="linkedin" width="24" loading="lazy" src="https://cdn2.hubspot.net/hubfs/53/tools/email-signature-generator/icons/linkedin-icon-dark-2x.png" style="background-color: rgb(191, 123, 74); max-width: 135px; display: block; border-radius: inherit;"></a><span style="display: inline-block; width: 5px;"></span><a href="https://x.com/am_k1920" style="display: inline-block; padding: 0px; background-color: rgb(191, 123, 74); border-radius: 50%;"><img alt="twitter" width="24" loading="lazy" src="https://cdn2.hubspot.net/hubfs/53/tools/email-signature-generator/icons/x-icon-dark-2x.png" style="background-color: rgb(191, 123, 74); max-width: 135px; display: block; border-radius: inherit;"></a><span style="display: inline-block; width: 5px;"></span><a href="https://www.facebook.com/am.k1920/" style="display: inline-block; padding: 0px; background-color: rgb(191, 123, 74); border-radius: 50%;"><img alt="facebook" width="24" loading="lazy" src="https://cdn2.hubspot.net/hubfs/53/tools/email-signature-generator/icons/facebook-icon-dark-2x.png" style="background-color: rgb(191, 123, 74); max-width: 135px; display: block; border-radius: inherit;"></a><span style="display: inline-block; width: 5px;"></span><a href="https://wa.me/919877851920" style="display: inline-block; padding: 0px; background-color: rgb(191, 123, 74); border-radius: 50%;"><img alt="whatsapp" width="24" loading="lazy" src="https://cdn2.hubspot.net/hubfs/53/tools/email-signature-generator/icons/whatsapp-icon-dark-2x.png" style="background-color: rgb(191, 123, 74); max-width: 135px; display: block; border-radius: inherit;"></a></div></td></tr></tbody></table></td><td width="46" aria-label="Vertical Spacer"><div style="width: 46px;"></div></td><td style="padding: 0px; vertical-align: middle;"><h2 style="margin: 0px; font-size: 18px; font-family: Arial; color: rgb(74, 82, 95); font-weight: 600; line-height: 28px;"><span>Amar</span><span>&nbsp;</span><span>Kumar</span></h2><p style="margin: 0px; color: rgb(74, 82, 95); font-size: 14px; line-height: 22px;"><span>Full Stack Developer</span></p><table cellpadding="0" cellspacing="0" border="0" style="vertical-align: -webkit-baseline-middle; font-size: medium; font-family: Arial; width: 100%;"><tbody><tr><td height="24" aria-label="Horizontal Spacer"></td></tr><tr><td width="auto" aria-label="Divider" style="width: 100%; height: 1px; border-bottom: 1px solid rgb(191, 123, 74); border-left-width: medium; border-left-style: none; border-left-color: currentcolor; display: block;"></td></tr><tr><td height="24" aria-label="Horizontal Spacer"></td></tr></tbody></table><table cellpadding="0" cellspacing="0" border="0" style="vertical-align: -webkit-baseline-middle; font-size: medium; font-family: Arial; line-height: 1;"><tbody><tr style="vertical-align: middle; height: 28px;"><td width="26" style="vertical-align: middle;"><table cellpadding="0" cellspacing="0" border="0" style="vertical-align: -webkit-baseline-middle; font-size: medium; font-family: Arial; width: 26px;"><tbody><tr><td style="vertical-align: bottom;"><span style="display: inline-block; background-color: rgb(191, 123, 74);"><img alt="mobilePhone" width="18" src="https://cdn2.hubspot.net/hubfs/53/tools/email-signature-generator/icons/phone-icon-dark-2x.png" style="display: block; background-image: linear-gradient(rgb(191, 123, 74), rgb(191, 123, 74));"></span></td></tr></tbody></table></td><td style="padding: 0px; color: rgb(74, 82, 95);"><a href="tel:+919877851920" style="text-decoration: none; color: rgb(74, 82, 95); font-size: 14px;"><span>+919877851920</span></a></td></tr><tr style="vertical-align: middle; height: 28px;"><td width="26" style="vertical-align: middle;"><table cellpadding="0" cellspacing="0" border="0" style="vertical-align: -webkit-baseline-middle; font-size: medium; font-family: Arial; width: 26px;"><tbody><tr><td style="vertical-align: bottom;"><span style="display: inline-block; background-color: rgb(191, 123, 74);"><img alt="emailAddress" width="18" src="https://cdn2.hubspot.net/hubfs/53/tools/email-signature-generator/icons/email-icon-dark-2x.png" style="display: block; background-image: linear-gradient(rgb(191, 123, 74), rgb(191, 123, 74));"></span></td></tr></tbody></table></td><td style="padding: 0px; color: rgb(74, 82, 95);"><a href="mailto:amar66428@gmail.com" style="text-decoration: none; color: rgb(74, 82, 95); font-size: 14px;"><span>amar66428@gmail.com</span></a></td></tr><tr style="vertical-align: middle; height: 28px;"><td width="26" style="vertical-align: middle;"><table cellpadding="0" cellspacing="0" border="0" style="vertical-align: -webkit-baseline-middle; font-size: medium; font-family: Arial; width: 26px;"><tbody><tr><td style="vertical-align: bottom;"><span style="display: inline-block; background-color: rgb(191, 123, 74);"><img alt="website" width="18" src="https://cdn2.hubspot.net/hubfs/53/tools/email-signature-generator/icons/link-icon-dark-2x.png" style="display: block; background-image: linear-gradient(rgb(191, 123, 74), rgb(191, 123, 74));"></span></td></tr></tbody></table></td><td style="padding: 0px; color: rgb(74, 82, 95);"><a href="https://amar-kumar.vercel.app/" style="text-decoration: none; color: rgb(74, 82, 95); font-size: 14px;"><span>https://amar-kumar.vercel.app/</span></a></td></tr><tr style="vertical-align: middle; height: 28px;"><td width="26" style="vertical-align: middle;"><table cellpadding="0" cellspacing="0" border="0" style="vertical-align: -webkit-baseline-middle; font-size: medium; font-family: Arial; width: 26px;"><tbody><tr><td style="vertical-align: bottom;"><span style="display: inline-block; background-color: rgb(191, 123, 74);"><img alt="address" width="18" src="https://cdn2.hubspot.net/hubfs/53/tools/email-signature-generator/icons/address-icon-dark-2x.png" style="display: block; background-image: linear-gradient(rgb(191, 123, 74), rgb(191, 123, 74));"></span></td></tr></tbody></table></td><td style="padding: 0px; color: rgb(74, 82, 95);"><span style="font-size: 14px; color: rgb(74, 82, 95);"><span>Ludhiana, Punjab</span></span></td></tr></tbody></table><table cellpadding="0" cellspacing="0" border="0" style="vertical-align: -webkit-baseline-middle; font-size: medium; font-family: Arial;"><tbody><tr><td height="24" aria-label="Horizontal Spacer"></td></tr></tbody></table><table cellpadding="0" cellspacing="0" border="0" style="vertical-align: -webkit-baseline-middle; font-size: medium; font-family: Arial;"><tbody><tr><td colspan="3" style="max-width: 300px; font-size: 12px; padding-top: 1rem;"><div class="legal-content"><p style="font-size: inherit; margin: 0px;"></p><p style="font-size: inherit; margin: 0px;"></p><p style="font-size: inherit; margin: 0px;"></p></div></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table>`;
+
+const EMAIL_SIGNATURE_TEXT = [
+  "--",
+  "Amar Kumar",
+  "Full Stack Developer",
+  "+919877851920",
+  "amar66428@gmail.com",
+  "https://amar-kumar.vercel.app/",
+  "Ludhiana, Punjab",
+  "LinkedIn: https://www.linkedin.com/in/amar-kumar-156370193/",
+].join("\n");
+
+function escapeHtml(text) {
+  return String(text || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function buildEmailHtml(body) {
+  const escapedBody = escapeHtml(body).replace(/\r?\n/g, "<br>");
+  return `<div style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;">${escapedBody}</div><br><br>${EMAIL_SIGNATURE_HTML}`;
+}
+
+function buildEmailText(body) {
+  const trimmedBody = String(body || "").trim();
+  return trimmedBody ? `${trimmedBody}\n\n${EMAIL_SIGNATURE_TEXT}` : EMAIL_SIGNATURE_TEXT;
+}
+
 async function deliverEmail({ to, subject, body, attachment, transporter }) {
   const activeTransporter = transporter || createTransporter();
   const fromName = process.env.SMTP_NAME || "Amar Kumar";
@@ -339,7 +369,8 @@ async function deliverEmail({ to, subject, body, attachment, transporter }) {
     },
     to,
     subject,
-    text: body,
+    text: buildEmailText(body),
+    html: buildEmailHtml(body),
     attachments: attachment
       ? [
         {
@@ -380,6 +411,8 @@ async function sendEmail({ to, subject, body, role, template, customGreet, attac
 module.exports = {
   ROLE_ENUM_MAP,
   EMAIL_TEMPLATES,
+  EMAIL_SIGNATURE_HTML,
+  EMAIL_SIGNATURE_TEXT,
   MAX_BULK_RECIPIENTS,
   resolveRole,
   buildGreeting,
@@ -387,6 +420,8 @@ module.exports = {
   getEmailTemplate,
   listEmailTemplates,
   buildEmailContent,
+  buildEmailHtml,
+  buildEmailText,
   parseBulkRecipients,
   createTransporter,
   deliverEmail,

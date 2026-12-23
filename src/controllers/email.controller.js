@@ -4,6 +4,8 @@ const {
   ROLE_ENUM_MAP,
   listEmailTemplates,
   buildEmailContent,
+  buildEmailHtml,
+  buildEmailText,
   sendEmail: sendEmailService,
 } = require("../services/emailService");
 const {
@@ -210,7 +212,11 @@ async function previewEmail(req, res) {
 
     return successResponse(
       res,
-      preview,
+      {
+        ...preview,
+        text: buildEmailText(preview.body),
+        html: buildEmailHtml(preview.body),
+      },
       "Email preview generated successfully",
       200
     );
